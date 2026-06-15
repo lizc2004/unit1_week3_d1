@@ -1,0 +1,35 @@
+-- 1. Estrai tutti i clienti con nome Mario
+SELECT * FROM clienti WHERE nome = 'Mario';
+
+-- 2. Estrarre il nome e il cognome dei clienti nati nel 1982
+SELECT nome, cognome FROM clienti WHERE anno_di_nascita = 1982;
+
+-- 3. Estrarre il numero delle fatture con iva al 20% (quante sono?)
+SELECT COUNT(*) FROM fatture WHERE iva = 20.00;
+
+-- 4. Estrarre i prodotti attivati nel 2017 e che sono in produzione oppure in commercio
+SELECT * FROM prodotti
+WHERE EXTRACT(YEAR FROM data_attivazione) = 2017
+AND (in_produzione = true OR in_commercio = true);
+
+-- 5. Estrarre le fatture con importo inferiore a 1000 e i dati dei clienti ad esse collegate
+SELECT fatture.*, clienti.*
+FROM fatture
+JOIN clienti ON fatture.id_cliente = clienti.numero_cliente
+WHERE fatture.importo < 1000;
+
+-- 6. Riportare l'elenco delle fatture (numero, importo, iva e data) con in aggiunta il nome del fornitore
+SELECT fatture.numero_fattura, fatture.importo, fatture.iva, fatture.data_fattura, fornitori.denominazione
+FROM fatture
+JOIN fornitori ON fatture.numero_fornitore = fornitori.numero_fornitore;
+
+-- 7. Considerando soltanto le fatture con iva al 20%, estrarre il numero di fatture per ogni anno
+SELECT EXTRACT(YEAR FROM data_fattura) AS anno, COUNT(*) AS conteggio_fatture
+FROM fatture
+WHERE iva = 20.00
+GROUP BY EXTRACT(YEAR FROM data_fattura);
+
+-- 8. Riportare il numero di fatture e la somma dei relativi importi divisi per anno di fatturazione
+SELECT EXTRACT(YEAR FROM data_fattura) AS anno, COUNT(*) AS conteggio_fatture, SUM(importo) AS totale_importi
+FROM fatture
+GROUP BY EXTRACT(YEAR FROM data_fattura);
